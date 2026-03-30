@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>JS 盒子属性可视化直观演示</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            font-size: 16px;
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+
+        /* 外部容器 */
+        #container {
+            width: 300px;
+            height: 200px;
+            padding: 20px;
+            border: 15px solid #3498db;
+            /* 蓝色边框 */
+            background-color: white;
+            overflow: auto;
+            /* 开启滚动条 */
+            position: relative;
+        }
+
+        /* 内部超大内容块 */
+        #content {
+            width: 500px;
+            height: 400px;
+            background: linear-gradient(135deg, #e2e2e2 25%, #ffffff 25%, #ffffff 50%, #e2e2e2 50%, #e2e2e2 75%, #ffffff 75%, #ffffff 100%);
+            background-size: 40px 40px;
+            margin: 10px;
+            border: 5px solid #e74c3c;
+            /* 红色边框 */
+        }
+
+        /* 控制面板 */
+        #panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-width: 300px;
+        }
+
+        .value-item {
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .size-controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .size-controls label {
+            font-size: 14px;
+            color: #444;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .size-controls input {
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 14px;
+        }
+
+        .value-item strong {
+            color: #2c3e50;
+        }
+
+        .highlight {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        .readonly-word {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="container">
+        <div id="content">
+            <p style="padding: 10px;">试试滚动我！</p>
+        </div>
+    </div>
+
+    <div id="panel">
+        <h3>实时属性监测(通过修改CSS样式，实现改变只读属性的数值)</h3>
+
+        <div class="size-controls">
+            <label>容器宽度 (px)
+                <input id="containerW" type="number" min="50" value="300">
+            </label>
+            <label>容器高度 (px)
+                <input id="containerH" type="number" min="50" value="200">
+            </label>
+            <label>内容宽度 (px)
+                <input id="contentW" type="number" min="50" value="500">
+            </label>
+            <label>内容高度 (px)
+                <input id="contentH" type="number" min="50" value="400">
+            </label>
+        </div>
+
+        <div class="size-controls">
+            <label>clientLeft (px)
+                <input id="clientLeftInput" type="number" min="0" step="1">
+            </label>
+            <label>clientTop (px)
+                <input id="clientTopInput" type="number" min="0" step="1">
+            </label>
+            <label>offsetLeft (px)
+                <input id="offsetLeftInput" type="number" step="1">
+            </label>
+            <label>offsetTop (px)
+                <input id="offsetTopInput" type="number" step="1">
+            </label>
+        </div>
+
+        <div class="value-item"><strong>clientWidth / H:</strong> <span id="client" class="highlight"></span>
+            <small>(<span class="readonly-word">只读</span>。内边距+CSS设置宽/高。内联元素为0)</small>
+        </div>
+        <div class="value-item"><strong>offsetWidth / H:</strong> <span id="offset" class="highlight"></span>
+            <small>(<span class="readonly-word">只读</span>。边框+内边距+滚动条+CSS设置宽/高)</small>
+        </div>
+        <div class="value-item"><strong>scrollWidth / H:</strong> <span id="scroll" class="highlight"></span>
+            <small>(<span class="readonly-word">只读</span>，offsetWidth/H+由于溢出而在屏幕上不可见的内容)</small>
+        </div>
+
+        <hr>
+
+        <div class="value-item"><strong>scrollTop:</strong> <span id="sTop" class="highlight"></span>
+            <small>(获取或设置元素内容从其顶部边缘滚动的像素数)</small>
+        </div>
+        <div class="value-item"><strong>scrollLeft:</strong> <span id="sLeft" class="highlight"></span>
+            <small>(获取或设置元素内容从其左侧边缘滚动的像素数)</small>
+        </div>
+        <div class="value-item"><strong>clientTop:</strong> <span id="cLT" class="highlight"></span>
+            <small>(一个元素顶部边框的宽度，不包括顶部外边距或内边距。<span class="readonly-word">只读</span>)</small>
+        </div>
+        <div class="value-item"><strong>clientLeft:</strong> <span id="cLL" class="highlight"></span>
+            <small>(一个元素左侧边框的宽度，不包括左侧外边距或内边距。<span class="readonly-word">只读</span>)</small>
+        </div>
+
+        <hr>
+
+        <div class="value-item"><strong>offsetLeft:</strong> <span id="oLeft" class="highlight"></span>
+            <small>(相对于父级左侧的距离，<span class="readonly-word">只读</span>)</small>
+        </div>
+        <div class="value-item"><strong>offsetTop:</strong> <span id="oTop" class="highlight"></span>
+            <small>(相对于父级顶部的距离，<span class="readonly-word">只读</span>)</small>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const content = document.getElementById('content');
+
+        const containerWInput = document.getElementById('containerW');
+        const containerHInput = document.getElementById('containerH');
+        const contentWInput = document.getElementById('contentW');
+        const contentHInput = document.getElementById('contentH');
+        const clientLeftInput = document.getElementById('clientLeftInput');
+        const clientTopInput = document.getElementById('clientTopInput');
+        const offsetLeftInput = document.getElementById('offsetLeftInput');
+        const offsetTopInput = document.getElementById('offsetTopInput');
+
+        let baseOffsetLeft = 0;
+        let baseOffsetTop = 0;
+
+        function applySize(input, element, property) {
+            const value = Number(input.value);
+            if (!Number.isFinite(value) || value < 50) {
+                return;
+            }
+            element.style[property] = `${value}px`;
+        }
+
+        function applyAllSizes() {
+            applySize(containerWInput, container, 'width');
+            applySize(containerHInput, container, 'height');
+            applySize(contentWInput, content, 'width');
+            applySize(contentHInput, content, 'height');
+            applyMetrics();
+            update();
+        }
+
+        function applyMetrics() {
+            const clientLeft = Number(clientLeftInput.value);
+            const clientTop = Number(clientTopInput.value);
+            const targetOffsetLeft = Number(offsetLeftInput.value);
+            const targetOffsetTop = Number(offsetTopInput.value);
+
+            if (Number.isFinite(clientLeft) && clientLeft >= 0) {
+                container.style.borderLeftWidth = `${clientLeft}px`;
+            }
+            if (Number.isFinite(clientTop) && clientTop >= 0) {
+                container.style.borderTopWidth = `${clientTop}px`;
+            }
+            if (Number.isFinite(targetOffsetLeft)) {
+                container.style.left = `${targetOffsetLeft - baseOffsetLeft}px`;
+            }
+            if (Number.isFinite(targetOffsetTop)) {
+                container.style.top = `${targetOffsetTop - baseOffsetTop}px`;
+            }
+        }
+
+        function initMetricInputs() {
+            container.style.left = '0px';
+            container.style.top = '0px';
+            baseOffsetLeft = container.offsetLeft;
+            baseOffsetTop = container.offsetTop;
+
+            clientLeftInput.value = String(container.clientLeft);
+            clientTopInput.value = String(container.clientTop);
+            offsetLeftInput.value = String(container.offsetLeft);
+            offsetTopInput.value = String(container.offsetTop);
+        }
+
+        function update() {
+            // Client
+            document.getElementById('client').innerText = `${container.clientWidth} x ${container.clientHeight}`;
+            // Offset
+            document.getElementById('offset').innerText = `${container.offsetWidth} x ${container.offsetHeight}`;
+            // Scroll Size
+            document.getElementById('scroll').innerText = `${container.scrollWidth} x ${container.scrollHeight}`;
+            // Scroll Position
+            document.getElementById('sTop').innerText = Math.floor(container.scrollTop) + 'px';
+            document.getElementById('sLeft').innerText = Math.floor(container.scrollLeft) + 'px';
+            // Client Border Offset
+            document.getElementById('cLL').innerText = `${container.clientLeft}px`;
+            document.getElementById('cLT').innerText = `${container.clientTop}px`;
+            // Offset Position
+            document.getElementById('oLeft').innerText = container.offsetLeft + 'px';
+            document.getElementById('oTop').innerText = container.offsetTop + 'px';
+        }
+
+        // 监听滚动事件
+        container.addEventListener('scroll', update);
+        containerWInput.addEventListener('input', applyAllSizes);
+        containerHInput.addEventListener('input', applyAllSizes);
+        contentWInput.addEventListener('input', applyAllSizes);
+        contentHInput.addEventListener('input', applyAllSizes);
+        clientLeftInput.addEventListener('input', applyAllSizes);
+        clientTopInput.addEventListener('input', applyAllSizes);
+        offsetLeftInput.addEventListener('input', applyAllSizes);
+        offsetTopInput.addEventListener('input', applyAllSizes);
+
+        initMetricInputs();
+        applyAllSizes();
+        // 初始化显示
+        update();
+    </script>
+</body>
+
+</html>
